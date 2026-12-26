@@ -1,8 +1,8 @@
-# PhoneCam (`phone-as-webcam`) — Камера телефона как веб-камера для ПК
+# PhoneCam (`phone-as-webcam`) — Беспроводная веб-камера из телефона для ПК
 
-> Use your Android or iPhone camera as a Windows PC virtual webcam over Wi-Fi — no mobile app required.
+> **100% Wireless PC Webcam** — use your Android or iPhone camera as a Windows virtual webcam over Wi-Fi. **No USB cables, no mobile app required.**
 
-Приложение превращает любой смартфон (**Android** или **iPhone**) в полноценную виртуальную веб-камеру для Windows (Zoom, Discord, Skype, Telegram, Google Meet, браузер, OBS) по локальной сети Wi-Fi **без установки приложений на телефон**.
+Приложение превращает любой смартфон (**Android** или **iPhone**) в **беспроводную** виртуальную веб-камеру для Windows (Zoom, Discord, Skype, Telegram, Google Meet, браузер, OBS). Работает полностью по **Wi-Fi без проводов и без установки приложений на телефон** — достаточно отсканировать QR-код.
 
 ## Требования
 
