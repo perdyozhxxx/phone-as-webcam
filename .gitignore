@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+.venv/
+
+# Auto-generated local TLS certificates & private keys
+certs/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Unrelated personal documents
+*.pdf
+*.xlsx

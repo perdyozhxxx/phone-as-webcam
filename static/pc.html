@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhoneCam — Панель управления ПК</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-alt: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #0b1120;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .dot.warn { background: var(--warn); }
+    .dot.err { background: var(--danger); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .preview-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid var(--border);
+    }
+
+    .preview-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: var(--card-alt);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-val {
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: transparent;
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .qr-frame {
+      background: #fff;
+      padding: 12px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+
+    .qr-frame img {
+      width: 210px;
+      height: 210px;
+      display: block;
+    }
+
+    .url-row {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: var(--card-alt);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: Consolas, monospace;
+      outline: none;
+    }
+
+    .ip-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    select {
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .steps {
+      width: 100%;
+      text-align: left;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .steps ol {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .steps li { margin-bottom: 6px; }
+    .steps strong { color: var(--text); }
+
+    .alert {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+      font-size: 13px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .alert.show { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">PC</div>
+        <div>
+          <h1>PhoneCam</h1>
+          <p>Камера телефона как виртуальная веб-камера ПК</p>
+        </div>
+      </div>
+
+      <div class="badges">
+        <div class="badge">
+          <span id="phoneDot" class="dot warn"></span>
+          <span id="phoneBadge">Ожидание телефона</span>
+        </div>
+        <div class="badge">
+          <span id="vcamDot" class="dot warn"></span>
+          <span id="vcamBadge">Виртуальная камера...</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">
+          <span>Предпросмотр виртуальной камеры</span>
+          <span id="vcamResLabel" style="color:var(--muted); font-weight:500; font-size:13px;">1280×720 @ 30 FPS</span>
+        </div>
+
+        <div class="preview-wrap">
+          <img id="previewImg" src="/preview.mjpg" alt="Предпросмотр камеры" />
+        </div>
+
+        <div id="vcamAlert" class="alert">
+          <span id="vcamAlertText">Виртуальная камера не активна.</span>
+          <button id="retryVcamBtn" class="primary">Переподключить</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-label">FPS</div>
+            <div id="statFps" class="stat-val">0.0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Поток</div>
+            <div id="statKbps" class="stat-val">0 KB/s</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Источник</div>
+            <div id="statSrc" class="stat-val">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Устройство</div>
+            <div id="statIp" class="stat-val">—</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="mirrorBtn">Отразить (Зеркало)</button>
+          <button id="flipVBtn">Перевернуть</button>
+          <button id="rotateBtn">Поворот: 0°</button>
+          <button id="fitBtn">Масштаб: Вписать</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Подключение телефона</span>
+        </div>
+
+        <div class="qr-box">
+          <div class="qr-frame">
+            <img id="qrImg" src="/api/qr" alt="QR код для телефона" />
+          </div>
+
+          <div class="url-row">
+            <input id="phoneUrlInput" class="url-input" type="text" readonly value="..." />
+            <button id="copyBtn">Копировать</button>
+          </div>
+
+          <div class="ip-row">
+            <label for="ipSelect">Сетевой адрес ПК:</label>
+            <select id="ipSelect"></select>
+          </div>
+
+          <div class="steps">
+            <strong>Как подключить:</strong>
+            <ol>
+              <li>Убедитесь, что телефон и ПК в <strong>одной сети Wi-Fi</strong>.</li>
+              <li>Отсканируйте QR-код камерой телефона (или откройте ссылку в Chrome / Safari).</li>
+              <li>При предупреждении о локальном HTTPS-сертификате нажмите <strong>«Дополнительно → Перейти на сайт»</strong>.</li>
+              <li>В Zoom, Discord, Skype или браузере выберите камеру <strong id="deviceHint">OBS Virtual Camera</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const phoneDot = document.getElementById("phoneDot");
+    const phoneBadge = document.getElementById("phoneBadge");
+    const vcamDot = document.getElementById("vcamDot");
+    const vcamBadge = document.getElementById("vcamBadge");
+    const vcamResLabel = document.getElementById("vcamResLabel");
+    const vcamAlert = document.getElementById("vcamAlert");
+    const vcamAlertText = document.getElementById("vcamAlertText");
+    const retryVcamBtn = document.getElementById("retryVcamBtn");
+
+    const statFps = document.getElementById("statFps");
+    const statKbps = document.getElementById("statKbps");
+    const statSrc = document.getElementById("statSrc");
+    const statIp = document.getElementById("statIp");
+
+    const mirrorBtn = document.getElementById("mirrorBtn");
+    const flipVBtn = document.getElementById("flipVBtn");
+    const rotateBtn = document.getElementById("rotateBtn");
+    const fitBtn = document.getElementById("fitBtn");
+
+    const qrImg = document.getElementById("qrImg");
+    const phoneUrlInput = document.getElementById("phoneUrlInput");
+    const copyBtn = document.getElementById("copyBtn");
+    const ipSelect = document.getElementById("ipSelect");
+    const deviceHint = document.getElementById("deviceHint");
+
+    let ws = null;
+    let currentState = null;
+
+    function sendAction(payload) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(payload));
+      }
+    }
+
+    function applyState(state) {
+      const prevIp = currentState ? currentState.selected_ip : null;
+      currentState = state;
+
+      // Phone status
+      if (state.stream.connected) {
+        phoneDot.className = "dot ok";
+        phoneBadge.textContent = "Телефон подключён";
+        statIp.textContent = state.stream.phone_ip || "Wi-Fi";
+      } else {
+        phoneDot.className = "dot warn";
+        phoneBadge.textContent = "Ожидание телефона";
+        statIp.textContent = "—";
+      }
+
+      statFps.textContent = state.stream.fps.toFixed(1);
+      statKbps.textContent = state.stream.kbps.toFixed(0) + " KB/s";
+      statSrc.textContent =
+        state.stream.source_width > 0
+          ? state.stream.source_width + "×" + state.stream.source_height
+          : "—";
+
+      // Virtual camera status
+      const v = state.vcam;
+      vcamResLabel.textContent = v.width + "×" + v.height + " @ " + v.fps + " FPS";
+      if (v.active) {
+        vcamDot.className = "dot ok";
+        vcamBadge.textContent = v.device || "Виртуальная камера";
+        deviceHint.textContent = v.device || "OBS Virtual Camera";
+        vcamAlert.classList.remove("show");
+      } else {
+        vcamDot.className = "dot err";
+        vcamBadge.textContent = "Виртуальная камера не активна";
+        vcamAlertText.textContent =
+          "Не удалось открыть виртуальную камеру (" +
+          (v.error || "нет драйвера") +
+          "). Если открыт OBS Studio с активной виртуальной камерой — остановите её в OBS и нажмите «Переподключить».";
+        vcamAlert.classList.add("show");
+      }
+
+      // Controls state
+      mirrorBtn.classList.toggle("active", !!v.mirror);
+      flipVBtn.classList.toggle("active", !!v.flip_v);
+      rotateBtn.textContent = "Поворот: " + v.rotation + "°";
+      rotateBtn.classList.toggle("active", v.rotation !== 0);
+      fitBtn.textContent =
+        v.fit_mode === "cover" ? "Масштаб: Заполнить 16:9" : "Масштаб: Вписать";
+      fitBtn.classList.toggle("active", v.fit_mode === "cover");
+
+      // IP list & QR
+      phoneUrlInput.value = state.phone_url;
+      if (ipSelect.options.length !== state.ips.length) {
+        ipSelect.innerHTML = "";
+        state.ips.forEach((ip) => {
+          const opt = document.createElement("option");
+          opt.value = ip;
+          opt.textContent = ip;
+          ipSelect.appendChild(opt);
+        });
+      }
+      ipSelect.value = state.selected_ip;
+
+      if (prevIp !== state.selected_ip) {
+        qrImg.src = "/api/qr?ip=" + encodeURIComponent(state.selected_ip) + "&t=" + Date.now();
+      }
+    }
+
+    function connectWs() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(proto + "//" + location.host + "/ws/pc");
+      ws.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (data.type === "state") applyState(data);
+        } catch (_) {}
+      };
+      ws.onclose = () => {
+        setTimeout(connectWs, 1500);
+      };
+    }
+
+    mirrorBtn.addEventListener("click", () => {
+      if (!currentState) return;
+      sendAction({ action: "set_transform", mirror: !currentState.vcam.mirror });
+    });
+
+    flipVBtn.addEventListener("click", () => {
+      if (!currentState) return;
+      sendAction({ action: "set_transform", flip_v: !currentState.vcam.flip_v });
+    });
+
+    rotateBtn.addEventListener("click", () => {
+      if (!currentState) return;
+      const nextRot = (currentState.vcam.rotation + 90) % 360;
+      sendAction({ action: "set_transform", rotation: nextRot });
+    });
+
+    fitBtn.addEventListener("click", () => {
+      if (!currentState) return;
+      const nextFit = currentState.vcam.fit_mode === "cover" ? "contain" : "cover";
+      sendAction({ action: "set_transform", fit_mode: nextFit });
+    });
+
+    retryVcamBtn.addEventListener("click", () => {
+      sendAction({ action: "retry_vcam" });
+    });
+
+    ipSelect.addEventListener("change", () => {
+      sendAction({ action: "set_ip", ip: ipSelect.value });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(phoneUrlInput.value);
+        copyBtn.textContent = "Скопировано!";
+        setTimeout(() => (copyBtn.textContent = "Копировать"), 1500);
+      } catch (_) {
+        phoneUrlInput.select();
+        document.execCommand("copy");
+      }
+    });
+
+    connectWs();
+  </script>
+</body>
+</html>
